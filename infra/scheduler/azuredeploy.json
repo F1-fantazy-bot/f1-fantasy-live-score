@@ -304,7 +304,7 @@
                 "Validate_Calendar": {
                   "type": "ParseJson",
                   "inputs": {
-                    "content": "@and(equals(body('Parse_Calendar')['MRData']['RaceTable']['season'], formatDateTime(outputs('Current_Time'), 'yyyy')), equals(int(body('Parse_Calendar')['MRData']['total']), length(body('Select_Rounds'))), greaterOrEquals(int(body('Parse_Calendar')['MRData']['limit']), length(body('Select_Rounds'))), equals(length(intersection(body('Select_Rounds'), range(1, length(body('Select_Rounds'))))), length(body('Select_Rounds'))), empty(body('Find_Invalid_Races')), greater(ticks(body('Parse_Calendar')['fetchedAt']), 0))",
+                    "content": "@and(equals(length(body('Parse_Calendar')['MRData']['RaceTable']['season']), 4), equals(int(body('Parse_Calendar')['MRData']['total']), length(body('Select_Rounds'))), greaterOrEquals(int(body('Parse_Calendar')['MRData']['limit']), length(body('Select_Rounds'))), equals(length(intersection(body('Select_Rounds'), range(1, length(body('Select_Rounds'))))), length(body('Select_Rounds'))), empty(body('Find_Invalid_Races')), greater(ticks(body('Parse_Calendar')['fetchedAt']), 0))",
                     "schema": {
                       "type": "boolean",
                       "enum": [true]
@@ -316,6 +316,22 @@
                     "Current_Time": ["Succeeded"]
                   }
                 },
+                "Skip_Other_Season": {
+                  "type": "If",
+                  "expression": "@not(equals(body('Parse_Calendar')['MRData']['RaceTable']['season'], formatDateTime(outputs('Current_Time'), 'yyyy')))",
+                  "actions": {
+                    "End_Season_Check": {
+                      "type": "Terminate",
+                      "inputs": {
+                        "runStatus": "Succeeded"
+                      },
+                      "runAfter": {}
+                    }
+                  },
+                  "runAfter": {
+                    "Validate_Calendar": ["Succeeded"]
+                  }
+                },
                 "Find_Active_Rounds": {
                   "type": "Query",
                   "inputs": {
@@ -323,7 +339,7 @@
                     "where": "@or(if(and(not(empty(item()?['Qualifying']?['date'])), not(empty(item()?['Qualifying']?['time']))), and(greaterOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(concat(item()?['Qualifying']?['date'], 'T', item()?['Qualifying']?['time']), -30))), lessOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(concat(item()?['Qualifying']?['date'], 'T', item()?['Qualifying']?['time']), 90)))), false), if(and(equals(item()?['Sprint'], null), equals(item()?['SprintQualifying'], null), equals(item()?['SprintShootout'], null)), false, if(and(not(empty(item()?['Sprint']?['date'])), not(empty(item()?['Sprint']?['time']))), and(greaterOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(concat(item()?['Sprint']?['date'], 'T', item()?['Sprint']?['time']), -30))), lessOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(concat(item()?['Sprint']?['date'], 'T', item()?['Sprint']?['time']), 90)))), false)), if(and(not(empty(item()?['date'])), not(empty(item()?['time']))), and(greaterOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(concat(item()?['date'], 'T', item()?['time']), -30))), lessOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(concat(item()?['date'], 'T', item()?['time']), 240)))), false))"
                   },
                   "runAfter": {
-                    "Validate_Calendar": ["Succeeded"]
+                    "Skip_Other_Season": ["Succeeded"]
                   }
                 },
                 "Find_Indeterminate_Rounds": {
@@ -333,7 +349,7 @@
                     "where": "@or(if(and(not(empty(item()?['Qualifying']?['date'])), not(empty(item()?['Qualifying']?['time']))), false, and(greaterOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(if(empty(item()?['Qualifying']?['date']), addDays(concat(item()?['date'], 'T00:00:00Z'), -4), concat(item()?['Qualifying']?['date'], 'T00:00:00Z')), -30))), lessOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(if(empty(item()?['Qualifying']?['date']), addDays(concat(item()?['date'], 'T00:00:00Z'), 1), addDays(concat(item()?['Qualifying']?['date'], 'T00:00:00Z'), 1)), 90))))), if(and(equals(item()?['Sprint'], null), equals(item()?['SprintQualifying'], null), equals(item()?['SprintShootout'], null)), false, if(and(not(empty(item()?['Sprint']?['date'])), not(empty(item()?['Sprint']?['time']))), false, and(greaterOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(if(empty(item()?['Sprint']?['date']), addDays(concat(item()?['date'], 'T00:00:00Z'), -4), concat(item()?['Sprint']?['date'], 'T00:00:00Z')), -30))), lessOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(if(empty(item()?['Sprint']?['date']), addDays(concat(item()?['date'], 'T00:00:00Z'), 1), addDays(concat(item()?['Sprint']?['date'], 'T00:00:00Z'), 1)), 90)))))), if(and(not(empty(item()?['date'])), not(empty(item()?['time']))), false, and(greaterOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(if(empty(item()?['date']), addDays(concat(item()?['date'], 'T00:00:00Z'), -4), concat(item()?['date'], 'T00:00:00Z')), -30))), lessOrEquals(ticks(outputs('Current_Time')), ticks(addMinutes(if(empty(item()?['date']), addDays(concat(item()?['date'], 'T00:00:00Z'), 1), addDays(concat(item()?['date'], 'T00:00:00Z'), 1)), 240))))))"
                   },
                   "runAfter": {
-                    "Validate_Calendar": ["Succeeded"]
+                    "Skip_Other_Season": ["Succeeded"]
                   }
                 },
                 "Validate_Window_Decision": {

@@ -65,4 +65,6 @@ The scheduler reads `jolpica/calendar.json` with its system-assigned identity.
 The deployment grants Storage Blob Data Reader on the existing blob container.
 It checks every round and leaves the ACI in its current state if reading or
 validating the calendar fails, or a missing session time makes the decision
-indeterminate.
+indeterminate. At year rollover, a valid calendar for a different UTC year
+ends the check successfully without starting or stopping the ACI. The
+normal session checks resume when the shared calendar has the current year.
