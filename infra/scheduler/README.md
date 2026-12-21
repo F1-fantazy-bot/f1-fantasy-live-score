@@ -50,7 +50,7 @@ az deployment group create \
   --parameters azuredeploy.parameters.json
 ```
 
-The template assigns the container-scoped Blob Data Reader role. Assign ACI access separately for a new scheduler identity.
+Assign ACI access separately for a new scheduler identity.
 
 ```bash
 az role assignment create \
@@ -62,7 +62,11 @@ az role assignment create \
 ## Data Source
 
 The scheduler reads `jolpica/calendar.json` with its system-assigned identity.
-The deployment grants Storage Blob Data Reader on the existing blob container.
+Routine incremental deployments reuse the scheduler's existing Storage Blob
+Data Reader grant. For a new or recreated identity, use an account with role
+assignment permission and append `grantCalendarReader=true` to the ARM
+deployment's `--parameters` arguments. Allow the container grant to propagate
+before testing the calendar read.
 It checks every round and leaves the ACI in its current state if reading or
 validating the calendar fails, or a missing session time makes the decision
 indeterminate. At year rollover, a valid calendar for a different UTC year
